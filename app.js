@@ -2,13 +2,21 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    PRODUCTS: "werkstatt_mvp_products_v1",
-    GUIDES: "werkstatt_mvp_guides_v1",
-    CART: "werkstatt_mvp_cart_v1",
+    PRODUCTS: "wrapagain_mvp_products_v2",
+    GUIDES: "wrapagain_mvp_guides_v2",
+    CART: "wrapagain_mvp_cart_v2",
   };
 
-  // Clean inline SVG placeholder generator so demo products always render reliably
-  function createPlaceholderSvg(label, bgHex, accentHex) {
+  function createFabricSvg(label, bgHex, accentHex, patternType = "weave") {
+    const pattern =
+      patternType === "dots"
+        ? `<pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse">
+             <circle cx="12" cy="12" r="2.2" fill="rgba(255,255,255,0.22)"/>
+           </pattern>`
+        : `<pattern id="p" width="16" height="16" patternUnits="userSpaceOnUse">
+             <path d="M0 8h16M8 0v16" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+           </pattern>`;
+
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
         <defs>
@@ -16,13 +24,14 @@
             <stop offset="0%" stop-color="${bgHex}"/>
             <stop offset="100%" stop-color="${accentHex}"/>
           </linearGradient>
+          ${pattern}
         </defs>
         <rect width="640" height="400" fill="url(#g)"/>
-        <circle cx="520" cy="90" r="70" fill="rgba(255,255,255,0.14)"/>
-        <circle cx="110" cy="320" r="95" fill="rgba(255,255,255,0.10)"/>
-        <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle"
+        <rect width="640" height="400" fill="url(#p)"/>
+        <rect x="130" y="145" width="380" height="110" rx="16" fill="rgba(15,23,42,0.28)"/>
+        <text x="50%" y="51%" dominant-baseline="middle" text-anchor="middle"
               fill="#ffffff" font-family="Segoe UI, Arial, sans-serif"
-              font-size="30" font-weight="700">${escapeXml(label)}</text>
+              font-size="28" font-weight="700">${escapeXml(label)}</text>
       </svg>`;
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.trim());
   }
@@ -46,49 +55,59 @@
     return div.innerHTML;
   }
 
+  // 3 Stoffe als Vorlage mit Maßen als Größen
   const DEFAULT_PRODUCTS = [
     {
-      id: "prod-1",
-      name: "Epoxidharz Kristallklar",
-      price: 29.9,
-      sizes: ["250 ml", "500 ml", "1 Liter", "5 Liter"],
-      description: "Hochtransparentes 2K-Gießharz für Holz, Tische und Deko-Objekte.",
-      image: createPlaceholderSvg("Epoxidharz 2K", "#1d4ed8", "#3b82f6"),
-    },
-    {
-      id: "prod-2",
-      name: "Hartwachsöl Natur Matt",
-      price: 19.5,
-      sizes: ["250 ml", "750 ml", "2,5 Liter"],
-      description: "Atmungsaktiver Holzschutz für Arbeitsplatten, Möbel und Böden.",
-      image: createPlaceholderSvg("Hartwachsöl", "#0f766e", "#14b8a6"),
-    },
-    {
-      id: "prod-3",
-      name: "Schleifvlies & Polier-Set",
+      id: "stoff-1",
+      name: "Bio-Baumwoll-Canvas (Natur)",
       price: 14.9,
-      sizes: ["Standard", "Profi-Pack"],
-      description: "Feines Schleif- und Polierzubehör für ein perfektes Finish.",
-      image: createPlaceholderSvg("Polier-Set", "#4338ca", "#6366f1"),
+      sizes: ["50 × 140 cm", "100 × 140 cm", "200 × 140 cm"],
+      description: "Robuster, ungebleichter Baumwollstoff (280 g/m²) – ideal für Tote Bags, Beutel und Home-Deko.",
+      image: createFabricSvg("Bio-Baumwoll-Canvas", "#785a3c", "#a6825b", "weave"),
+    },
+    {
+      id: "stoff-2",
+      name: "Leinenstoff Gewaschen (Salbei)",
+      price: 18.9,
+      sizes: ["50 × 145 cm", "100 × 145 cm", "200 × 145 cm"],
+      description: "Weich vorgewaschenes Reinleinen (190 g/m²) mit edlem Fall für Tücher, Kissen und Taschen.",
+      image: createFabricSvg("Leinen Salbei", "#3f624d", "#5f8a70", "weave"),
+    },
+    {
+      id: "stoff-3",
+      name: "Furoshiki-Popeline (Indigo)",
+      price: 12.5,
+      sizes: ["50 × 50 cm", "70 × 70 cm", "100 × 100 cm"],
+      description: "Feine, dicht gewebte Baumwoll-Popeline (130 g/m²) für Geschenk-Wraps, Knoten-Taschen & Wachstücher.",
+      image: createFabricSvg("Furoshiki-Popeline", "#1e3a8a", "#3b82f6", "dots"),
     },
   ];
 
+  // 3 Videos wie man Stoffe verarbeitet
   const DEFAULT_GUIDES = [
     {
       id: "guide-1",
-      title: "Epoxidharz richtig mischen & blasenfrei gießen",
-      youtubeId: "dQw4w9WgXcQ",
-      productTag: "Epoxidharz Kristallklar",
+      title: "Furoshiki: Stoff als Geschenk & Tasche knoten",
+      youtubeId: "kR5d134G9mQ",
+      productTag: "Furoshiki-Popeline (Indigo)",
       steps:
-        "1. Harz und Härter exakt nach Gewicht abmessen.\n2. Mindestens 3 Minuten langsam umrühren.\n3. Nach dem Gießen Oberfläche kurz mit Heißluft entlüften.",
+        "1. Quadratisches Tuch diagonal ausbreiten.\n2. Gegenstand mittig platzieren.\n3. Gegenüberliegende Ecken straff verknoten – ganz ohne Nähen.",
     },
     {
       id: "guide-2",
-      title: "Holzoberfläche vorbereiten & ölen",
-      youtubeId: "M7lc1UVf-VE",
-      productTag: "Hartwachsöl Natur Matt",
+      title: "Einfache Tote Bag aus Canvas nähen",
+      youtubeId: "dO8201r3g1M",
+      productTag: "Bio-Baumwoll-Canvas (Natur)",
       steps:
-        "1. Holz mit Körnung 180–240 in Faserrichtung schleifen.\n2. Staub gründlich entfernen.\n3. Öl dünn auftragen und nach 20 Min. Überschuss abnehmen.",
+        "1. Zwei Rechtecke (40 × 45 cm) und zwei Träger (60 × 8 cm) zuschneiden.\n2. Seiten und Boden rechts auf rechts zusammennähen.\n3. Oberkante umschlagen und Träger feststeppen.",
+    },
+    {
+      id: "guide-3",
+      title: "Wiederverwendbare Bienenwachstücher selber machen",
+      youtubeId: "p9G6_4n-c1Q",
+      productTag: "Leinenstoff / Popeline",
+      steps:
+        "1. Dünnen Baumwollstoff mit Zickzackschere zuschneiden.\n2. Gleichmäßig mit Bienenwachspastillen bestreuen.\n3. Zwischen Backpapier bei 80 °C im Ofen schmelzen & abkühlen lassen.",
     },
   ];
 
@@ -117,26 +136,31 @@
     return Number(value).toFixed(2).replace(".", ",") + " €";
   }
 
-  // Extract YouTube Video ID from watch, youtu.be, shorts, embed, or raw ID
+  // Robust YouTube ID extractor (supports links without https://, shorts, youtu.be, m.youtube, embed, raw ID)
   function extractYoutubeId(input) {
     const trimmed = String(input || "").trim();
+    if (!trimmed) return null;
     if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
       return trimmed;
     }
+
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
     try {
-      const url = new URL(trimmed);
+      const url = new URL(withProtocol);
       if (url.hostname.includes("youtu.be")) {
-        const id = url.pathname.replace("/", "").split("/")[0];
+        const id = url.pathname.replace(/^\/+/, "").split("/")[0];
         return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
       }
       if (url.searchParams.has("v")) {
         const id = url.searchParams.get("v");
         return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
       }
-      const match = url.pathname.match(/\/(embed|shorts|v)\/([a-zA-Z0-9_-]{11})/);
+      const match = url.pathname.match(/\/(embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/);
       if (match) return match[2];
     } catch {
-      // Not a valid URL
+      // Fallback regex
+      const fallback = trimmed.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      if (fallback) return fallback[1];
     }
     return null;
   }
@@ -150,7 +174,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.hidden = true;
-    }, 2400);
+    }, 2600);
   }
 
   // Render Shop Products
@@ -158,7 +182,7 @@
     const container = document.getElementById("productList");
     if (!products.length) {
       container.innerHTML =
-        '<div class="empty-state">Noch keine Produkte vorhanden. Über <strong>Shop verwalten</strong> kannst du welche anlegen.</div>';
+        '<div class="empty-state">Noch keine Stoffe vorhanden. Über <strong>Verwalten</strong> kannst du welche anlegen.</div>';
       return;
     }
 
@@ -196,7 +220,7 @@
               </div>
               ${product.description ? `<p class="product-desc">${escapeHtml(product.description)}</p>` : ""}
               <div>
-                <span class="size-label">Größe wählen:</span>
+                <span class="size-label">Maße wählen:</span>
                 <div class="size-pills">${sizeButtons}</div>
               </div>
               <button
@@ -218,7 +242,7 @@
   function renderManageProducts() {
     const list = document.getElementById("manageProductList");
     if (!products.length) {
-      list.innerHTML = '<div class="empty-state">Keine Produkte angelegt.</div>';
+      list.innerHTML = '<div class="empty-state">Keine Stoffe angelegt.</div>';
       return;
     }
 
@@ -245,7 +269,7 @@
       .join("");
   }
 
-  // Render YouTube Guides
+  // Render YouTube Guides (handles both http(s):// inline iframe and file:// thumbnail+play)
   function renderGuides() {
     const container = document.getElementById("guideList");
     if (!guides.length) {
@@ -254,18 +278,40 @@
       return;
     }
 
+    const isFileProtocol = window.location.protocol === "file:";
+
     container.innerHTML = guides
-      .map(
-        (guide) => `
+      .map((guide) => {
+        const ytId = escapeHtml(guide.youtubeId);
+        const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+        const thumbUrl = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+
+        const mediaHtml = isFileProtocol
+          ? `
+            <a class="video-thumb-link" href="${watchUrl}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(guide.title)} auf YouTube öffnen">
+              <img src="${thumbUrl}" alt="${escapeHtml(guide.title)}" loading="lazy" />
+              <span class="yt-play-btn" aria-hidden="true"></span>
+            </a>
+          `
+          : `
+            <iframe
+              src="https://www.youtube.com/embed/${ytId}?rel=0&playsinline=1"
+              title="${escapeHtml(guide.title)}"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          `;
+
+        return `
           <article class="guide-card">
             <div class="video-container">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/${escapeHtml(guide.youtubeId)}"
-                title="${escapeHtml(guide.title)}"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-                loading="lazy"
-              ></iframe>
+              ${mediaHtml}
+            </div>
+            <div class="video-footer-bar">
+              <span>${isFileProtocol ? "Lokale Vorschau (file://)" : "YouTube Player"}</span>
+              <a class="video-ext-link" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Auf YouTube öffnen ↗</a>
             </div>
             <div class="guide-body">
               <div class="guide-meta">
@@ -285,9 +331,24 @@
               ${guide.steps ? `<p class="guide-steps">${escapeHtml(guide.steps)}</p>` : ""}
             </div>
           </article>
-        `
-      )
+        `;
+      })
       .join("");
+  }
+
+  // Render Preset Summary
+  function renderPresetSummary() {
+    const el = document.getElementById("presetSummary");
+    el.innerHTML = `
+      <div>
+        <strong>${products.length}</strong>
+        <span>Stoffe im Shop</span>
+      </div>
+      <div>
+        <strong>${guides.length}</strong>
+        <span>Video-Anleitungen</span>
+      </div>
+    `;
   }
 
   // Render Cart Badge & Modal
@@ -315,7 +376,7 @@
           <div class="cart-item">
             <div class="cart-item-info">
               <strong>${escapeHtml(item.name)}</strong>
-              <span>Größe: ${escapeHtml(item.size)} · ${formatPrice(item.price)}</span>
+              <span>Maße: ${escapeHtml(item.size)} · ${formatPrice(item.price)}</span>
             </div>
             <div class="cart-qty">
               <button type="button" class="qty-btn" data-action="cart-dec" data-idx="${idx}">-</button>
@@ -356,6 +417,11 @@
   });
 
   // Header & Modal Buttons
+  document.getElementById("presetBtn").addEventListener("click", () => {
+    renderPresetSummary();
+    openModal("presetModal");
+  });
+
   document.getElementById("manageShopBtn").addEventListener("click", () => {
     renderManageProducts();
     openModal("manageShopModal");
@@ -380,6 +446,58 @@
         backdrop.hidden = true;
       }
     });
+  });
+
+  // Save / Load Preset
+  document.getElementById("exportPresetBtn").addEventListener("click", () => {
+    const payload = {
+      app: "Wrapagain",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      products,
+      guides,
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `wrapagain-preset-${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Preset als JSON gespeichert!");
+  });
+
+  document.getElementById("importPresetInput").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+
+      if (!Array.isArray(data.products) || !Array.isArray(data.guides)) {
+        showToast("Ungültige Preset-Datei.");
+        return;
+      }
+
+      products = data.products;
+      guides = data.guides;
+      saveState();
+      renderProducts();
+      renderManageProducts();
+      renderGuides();
+      renderPresetSummary();
+      closeModal("presetModal");
+      showToast(`Preset geladen (${products.length} Stoffe, ${guides.length} Videos)`);
+    } catch {
+      showToast("Fehler beim Lesen der Preset-Datei.");
+    } finally {
+      e.target.value = "";
+    }
   });
 
   // Delegated Click Events for Product Grid
@@ -422,7 +540,7 @@
     saveState();
     renderProducts();
     renderManageProducts();
-    showToast("Produkt entfernt");
+    showToast("Stoff entfernt");
   });
 
   // Delegated Click Events for Guides
@@ -479,17 +597,17 @@
       .filter(Boolean);
 
     if (!name || Number.isNaN(price) || price <= 0 || !sizes.length) {
-      showToast("Bitte Name, gültigen Preis und Größen angeben.");
+      showToast("Bitte Name, gültigen Preis und Maße angeben.");
       return;
     }
 
-    let image = imageUrl || createPlaceholderSvg(name.slice(0, 18), "#2563eb", "#0ea5e9");
+    let image = imageUrl || createFabricSvg(name.slice(0, 18), "#2563eb", "#0ea5e9", "weave");
     if (fileInput.files && fileInput.files[0]) {
       image = await readFileAsDataUrl(fileInput.files[0]);
     }
 
     products.unshift({
-      id: "prod-" + Date.now(),
+      id: "stoff-" + Date.now(),
       name,
       price,
       sizes,
@@ -501,8 +619,8 @@
     renderProducts();
     renderManageProducts();
     e.target.reset();
-    document.getElementById("prodSizes").value = "S, M, L";
-    showToast("Neues Produkt angelegt!");
+    document.getElementById("prodSizes").value = "50 × 140 cm, 100 × 140 cm, 200 × 140 cm";
+    showToast("Neuer Stoff angelegt!");
   });
 
   function readFileAsDataUrl(file) {
@@ -524,7 +642,7 @@
     renderManageProducts();
     renderGuides();
     renderCart();
-    showToast("Demo-Daten wiederhergestellt");
+    showToast("Wrapagain-Vorlage wiederhergestellt");
   });
 
   // Add YouTube Guide Form

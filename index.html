@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WerkStatt MVP – Shop &amp; Anleitungen</title>
+  <title>Wrapagain MVP – Stoffe &amp; Anleitungen</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,22 +13,31 @@
       <div class="header-left">
         <div class="brand-logo" aria-hidden="true">W</div>
         <div>
-          <h1 class="brand-title">WerkStatt</h1>
-          <span class="brand-subtitle">MVP Vorschau</span>
+          <h1 class="brand-title">Wrapagain</h1>
+          <span class="brand-subtitle">Stoffe &amp; Anleitungen</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="manageShopBtn" class="btn-manage" type="button" title="Shop verwalten">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="presetBtn" class="btn-header" type="button" title="Preset speichern oder laden">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Preset</span>
+        </button>
+
+        <button id="manageShopBtn" class="btn-header" type="button" title="Shop verwalten">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20h9"/>
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
           </svg>
-          <span>Shop verwalten</span>
+          <span>Verwalten</span>
         </button>
 
         <button id="cartBtn" class="btn-icon" type="button" aria-label="Warenkorb öffnen">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="21" r="1"/>
             <circle cx="20" cy="21" r="1"/>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
@@ -43,8 +52,8 @@
       <!-- TAB 1: ONLINESHOP -->
       <section id="shopView" class="view active" aria-labelledby="shopHeading">
         <div class="section-intro">
-          <h2 id="shopHeading">Onlineshop</h2>
-          <p>Wähle ein Produkt und die passende Größe.</p>
+          <h2 id="shopHeading">Stoffe kaufen</h2>
+          <p>Wähle einen Stoff und die passenden Maße.</p>
         </div>
 
         <div id="productList" class="product-grid">
@@ -57,7 +66,7 @@
         <div class="section-intro guides-header">
           <div>
             <h2 id="guidesHeading">Anleitungen</h2>
-            <p>Schritt-für-Schritt Videos zur Verarbeitung.</p>
+            <p>So verarbeitest du deine Stoffe weiter.</p>
           </div>
           <button id="addGuideBtn" class="btn-primary-sm" type="button">
             + Video
@@ -91,6 +100,37 @@
     </nav>
   </div>
 
+  <!-- MODAL: PRESET SAVE / LOAD -->
+  <div id="presetModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <div class="modal-header">
+        <h3 id="presetModalTitle">Preset speichern &amp; laden</h3>
+        <button class="btn-close" data-close="presetModal" type="button" aria-label="Schließen">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="preset-info">
+          Exportiere alle aktuellen Stoffe und YouTube-Anleitungen als JSON-Datei, um diese Ansicht 1:1 auf einem anderen Laptop zu präsentieren.
+        </p>
+
+        <div id="presetSummary" class="preset-summary">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <div class="preset-actions">
+          <button id="exportPresetBtn" class="btn-primary full-width" type="button">
+            Preset speichern (.json herunterladen)
+          </button>
+
+          <label class="btn-secondary full-width file-upload-btn">
+            <span>Preset laden (.json auswählen)</span>
+            <input type="file" id="importPresetInput" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: SHOP VERWALTEN -->
   <div id="manageShopModal" class="modal-backdrop" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
@@ -101,27 +141,27 @@
 
       <div class="modal-body">
         <form id="addProductForm" class="form-stack">
-          <h4>Neues Produkt anlegen</h4>
+          <h4>Neuen Stoff anlegen</h4>
 
           <label class="field">
-            <span>Produktname *</span>
-            <input type="text" id="prodName" placeholder="z. B. Epoxidharz Kristallklar" required />
+            <span>Stoffname *</span>
+            <input type="text" id="prodName" placeholder="z. B. Bio-Baumwoll-Canvas" required />
           </label>
 
           <div class="field-row">
             <label class="field">
               <span>Preis (€) *</span>
-              <input type="number" id="prodPrice" step="0.01" min="0.01" placeholder="29.90" required />
+              <input type="number" id="prodPrice" step="0.01" min="0.01" placeholder="14.90" required />
             </label>
             <label class="field">
-              <span>Größen (Komma-getrennt) *</span>
-              <input type="text" id="prodSizes" placeholder="250ml, 500ml, 1L" value="S, M, L" required />
+              <span>Maße (Komma-getrennt) *</span>
+              <input type="text" id="prodSizes" placeholder="50 × 140 cm, 100 × 140 cm" value="50 × 140 cm, 100 × 140 cm, 200 × 140 cm" required />
             </label>
           </div>
 
           <label class="field">
             <span>Kurzbeschreibung</span>
-            <textarea id="prodDesc" rows="2" placeholder="Kurze Info zum Produkt..."></textarea>
+            <textarea id="prodDesc" rows="2" placeholder="Material, Grammatur, Verwendung..."></textarea>
           </label>
 
           <label class="field">
@@ -134,14 +174,14 @@
             <input type="file" id="prodImageFile" accept="image/*" />
           </label>
 
-          <button type="submit" class="btn-primary full-width">Produkt speichern</button>
+          <button type="submit" class="btn-primary full-width">Stoff speichern</button>
         </form>
 
         <hr class="divider" />
 
         <div class="manage-list-header">
-          <h4>Aktuelle Produkte</h4>
-          <button id="resetDemoBtn" class="btn-link" type="button">Demo zurücksetzen</button>
+          <h4>Aktuelle Stoffe</h4>
+          <button id="resetDemoBtn" class="btn-link" type="button">Vorlage zurücksetzen</button>
         </div>
         <div id="manageProductList" class="manage-list">
           <!-- Rendered by app.js -->
@@ -162,23 +202,23 @@
         <form id="addGuideForm" class="form-stack">
           <label class="field">
             <span>Titel der Anleitung *</span>
-            <input type="text" id="guideTitle" placeholder="z. B. Holzöl richtig auftragen" required />
+            <input type="text" id="guideTitle" placeholder="z. B. Tote Bag aus Canvas nähen" required />
           </label>
 
           <label class="field">
             <span>YouTube-Link oder Video-ID *</span>
             <input type="text" id="guideYoutubeUrl" placeholder="https://www.youtube.com/watch?v=..." required />
-            <small class="hint">Unterstützt youtube.com, youtu.be und Shorts-Links.</small>
+            <small class="hint">Unterstützt youtube.com, youtu.be, Shorts oder reine Video-ID.</small>
           </label>
 
           <label class="field">
-            <span>Zugehöriges Produkt (optional)</span>
-            <input type="text" id="guideProductTag" placeholder="z. B. Hartwachsöl Natur" />
+            <span>Passender Stoff (optional)</span>
+            <input type="text" id="guideProductTag" placeholder="z. B. Bio-Baumwoll-Canvas" />
           </label>
 
           <label class="field">
             <span>Verarbeitungshinweise</span>
-            <textarea id="guideSteps" rows="3" placeholder="1. Untergrund schleifen&#10;2. Dünn auftragen&#10;3. 12h trocknen lassen"></textarea>
+            <textarea id="guideSteps" rows="3" placeholder="1. Stoff zuschneiden&#10;2. Kanten versäubern&#10;3. Zusammennähen"></textarea>
           </label>
 
           <button type="submit" class="btn-primary full-width">Anleitung speichern</button>
