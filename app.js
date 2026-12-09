@@ -401,12 +401,13 @@
     document.getElementById(id).hidden = true;
   }
 
-  // Tab Navigation
+  // Tab Navigation (keeps mobile bottom-nav and desktop header-nav in sync)
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.dataset.target;
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".nav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.target === targetId);
+      });
 
       document.querySelectorAll(".view").forEach((view) => {
         const isTarget = view.id === targetId;

@@ -1,5 +1,4 @@
 :root {
-  --bg-outer: #e7ebf0;
   --bg-app: #f7f8fa;
   --bg-card: #ffffff;
   --text-main: #181c24;
@@ -15,7 +14,6 @@
   --radius-md: 12px;
   --radius-sm: 8px;
   --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
-  --shadow-shell: 0 12px 40px rgba(15, 23, 42, 0.14);
 }
 
 *,
@@ -27,7 +25,7 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: var(--bg-outer);
+  background-color: var(--bg-app);
   color: var(--text-main);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -39,27 +37,15 @@ textarea {
   font: inherit;
 }
 
-/* Mobile App Shell */
+/* Responsive App Shell (Mobile-First, expands to Desktop) */
 .app-shell {
   width: 100%;
-  max-width: 430px;
   min-height: 100dvh;
   margin: 0 auto;
   background: var(--bg-app);
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: var(--shadow-shell);
-}
-
-@media (max-width: 480px) {
-  body {
-    background-color: var(--bg-app);
-  }
-  .app-shell {
-    max-width: 100%;
-    box-shadow: none;
-  }
 }
 
 /* Header */
@@ -70,11 +56,11 @@ textarea {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
-  padding: 10px 12px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .header-left {
@@ -109,6 +95,32 @@ textarea {
   font-size: 0.7rem;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+/* Desktop Navigation (hidden on mobile) */
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-app);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.desktop-nav .nav-item {
+  min-height: 34px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  flex-direction: row;
+  font-size: 0.86rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.desktop-nav .nav-item.active {
+  background: var(--bg-card);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
 .header-actions {
@@ -172,6 +184,9 @@ textarea {
 /* Main Content */
 .app-content {
   flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
   padding: 16px 16px 88px;
 }
 
@@ -307,6 +322,11 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1;
+}
+
+.product-body .btn-primary {
+  margin-top: auto;
 }
 
 .product-top {
@@ -370,8 +390,8 @@ textarea {
 
 /* Guides / YouTube Cards */
 .guide-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
 }
 
@@ -381,6 +401,8 @@ textarea {
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
 }
 
 .video-container {
@@ -461,6 +483,7 @@ textarea {
 
 .guide-body {
   padding: 14px;
+  flex: 1;
 }
 
 .guide-meta {
@@ -540,14 +563,13 @@ textarea {
   gap: 10px;
 }
 
-/* Bottom Navigation */
+/* Bottom Navigation (Mobile) */
 .bottom-nav {
   position: fixed;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   width: 100%;
-  max-width: 430px;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
@@ -577,7 +599,7 @@ textarea {
   color: var(--primary);
 }
 
-/* Modals (Bottom Sheet on Mobile) */
+/* Modals (Bottom Sheet on Mobile, Centered Dialog on Desktop) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -594,7 +616,7 @@ textarea {
 
 .modal-sheet {
   width: 100%;
-  max-width: 430px;
+  max-width: 520px;
   max-height: 88dvh;
   background: var(--bg-card);
   border-radius: 20px 20px 0 0;
@@ -842,6 +864,7 @@ textarea {
   padding: 28px 16px;
   color: var(--text-muted);
   font-size: 0.92rem;
+  grid-column: 1 / -1;
 }
 
 /* Toast */
@@ -859,4 +882,71 @@ textarea {
   z-index: 100;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS (Tablet & Desktop)
+   ========================================================= */
+
+@media (min-width: 640px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .app-header {
+    padding: 12px 24px;
+  }
+
+  .desktop-nav {
+    display: inline-flex;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .app-content {
+    padding: 28px 24px 48px;
+  }
+
+  .section-intro h2 {
+    font-size: 1.6rem;
+  }
+
+  .guide-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .btn-header {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-sheet {
+    border-radius: 20px;
+    max-height: 85dvh;
+  }
+
+  .toast {
+    bottom: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .guide-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
